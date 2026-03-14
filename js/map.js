@@ -10,10 +10,10 @@ function hexToRgb(hex) {
 }
 
 function blendColor(baseHex, pollutionLevel) {
-  const pollHex = '#6b6050';
+  const t = Math.min(1, pollutionLevel * 0.95);
+  const pollHex = '#4a4035';
   const [br, bg, bb] = hexToRgb(baseHex);
   const [pr, pg, pb] = hexToRgb(pollHex);
-  const t = pollutionLevel;
   const r = Math.round(br + (pr - br) * t);
   const g = Math.round(bg + (pg - bg) * t);
   const b = Math.round(bb + (pb - bb) * t);
@@ -50,8 +50,8 @@ function renderMap() {
         ctx.fillText('🏭', x + TILE_SIZE / 2, y + TILE_SIZE / 2);
       }
 
-      if (tile.pollution > 0.6) {
-        ctx.fillStyle = `rgba(107,96,80,${(tile.pollution - 0.6) * 0.5})`;
+      if (tile.pollution > 0.2) {
+        ctx.fillStyle = `rgba(60,50,40,${Math.min(0.7, (tile.pollution - 0.2) * 0.9)})`;
         ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
       }
     }
@@ -62,7 +62,6 @@ function renderMapLegend() {
   const legend = document.getElementById('map-legend');
   if (!legend) return;
   legend.innerHTML = Object.entries(ZONES)
-    .filter(([id]) => id !== 'POLL')
     .map(([id, data]) =>
       `<span class="legend-item">
         <span class="legend-dot" style="background:${data.color}"></span>

@@ -1,11 +1,12 @@
 function initGame() {
   state.turn = 1;
   state.gdp = 55;
-  state.employment = 50;
   state.ecology = 65;
   state.equity = 60;
-  state.happiness = 60;
-  state.happinessTarget = 60;
+  state.satisfactionLowIncome = 60;
+  state.satisfactionHighIncome = 60;
+  state.satisfactionLowIncomeTarget = 60;
+  state.satisfactionHighIncomeTarget = 60;
   state.prevMeters = {};
   state.corporatePressure = 0;
   state.gameOver = false;
@@ -13,19 +14,23 @@ function initGame() {
   state.policyHistory = [];
   state.currentCard = null;
   state.lastChoice = null;
+  state.emergency = null;
+  state.emergencyResolvedThisTurn = false;
+  state.showingEmergencyCard = false;
+  state.justResolvedEmergency = false;
   initTileState();
 
   const regularCards = POLICY_CARDS.filter(c => !c.isForcedNegotiation);
   state.policyDeck = shuffleArray(regularCards);
 
   renderIntroMeters();
-
   showScreen('screen-intro');
 }
 
 function startGame() {
-  showScreen('screen-news');
-  renderNewsScreen();
+  state.emergencyResolvedThisTurn = false;
+  showScreen('screen-board');
+  renderBoard();
 }
 
 function showScreen(id) {
@@ -33,25 +38,29 @@ function showScreen(id) {
   const target = document.getElementById(id);
   if (target) target.style.display = 'flex';
 
-  if (id === 'screen-map') {
+  if (id === 'screen-board') {
     renderMap();
     renderMapLegend();
-    renderDashboard('dashboard-meters');
-    document.getElementById('map-turn').textContent = state.turn;
+    renderDashboard('board-meters');
+    const turnEl = document.getElementById('map-turn');
+    if (turnEl) turnEl.textContent = state.turn;
   }
 }
 
-function renderNewsScreen() {
+function renderBoard() {
   applyAutoTick();
   spreadPollution();
 
   document.getElementById('news-turn-label').textContent = `TURN ${state.turn} OF 10`;
   const headlines = generateHeadlines();
-  const picked = shuffleArray(headlines).slice(0, 3);
+  const picked = shuffleArray(headlines).slice(0, 4);
   document.getElementById('news-headlines').innerHTML =
     picked.map(h => `<div class="headline-item">${h}</div>`).join('');
 
-  renderDashboard('news-meter-bars', true);
+  renderDashboard('board-meters');
+  renderMap();
+  renderMapLegend();
+  document.getElementById('map-turn').textContent = state.turn;
 
   const over = checkGameOver();
   if (over.over) {
@@ -59,7 +68,94 @@ function renderNewsScreen() {
   }
 }
 
+function getEmergencyCard(metricKey) {
+  const labels = {
+    satisfactionLowIncome: 'Low-income community',
+    satisfactionHighIncome: 'High-income community',
+    ecology: 'Ecological health',
+    equity: 'Equity',
+    gdp: 'Economic Growth',
+  };
+  const label = labels[metricKey] || metricKey;
+  const effectsMap = {
+    satisfactionLowIncome: [
+      { satisfactionLowIncome: +15, satisfactionLowIncomeTarget: +10, gdp: -3 },
+      { satisfactionLowIncome: +8, satisfactionLowIncomeTarget: +5, equity: +3 },
+    ],
+    satisfactionHighIncome: [
+      { satisfactionHighIncome: +15, satisfactionHighIncomeTarget: +10, gdp: -2 },
+      { satisfactionHighIncome: +8, equity: +2 },
+    ],
+    ecology: [
+      { ecology: +12, gdp: -4 },
+      { ecology: +6, gdp: -2 },
+    ],
+    equity: [
+      { equity: +12, gdp: -3 },
+      { equity: +6, satisfactionLowIncomeTarget: +3 },
+    ],
+    gdp: [
+      { gdp: +10, ecology: -5, equity: -3 },
+      { gdp: +5, ecology: -2 },
+    ],
+  };
+  const effects = effectsMap[metricKey] || [{ [metricKey]: +10 }];
+  return {
+    id: 'emergency',
+    title: 'Address the crisis',
+    category: 'Emergency response',
+    icon: '⚠️',
+    description: `Choose an option to address the critical level of ${label}.`,
+    theoryNote: 'Crises demand attention before the normal business of government can continue.',
+    quoteKey: 'treadmill_tick',
+    isEmergency: true,
+    choices: [
+      {
+        label: 'Major intervention',
+        preview: 'Significant boost to ' + label + '. Fiscal cost.',
+        effects: effects[0],
+        mapEffect: null,
+      },
+      {
+        label: 'Limited intervention',
+        preview: 'Moderate improvement. Lower cost.',
+        effects: effects[1] || effects[0],
+        mapEffect: null,
+      },
+      {
+        label: 'Minimal response',
+        preview: 'Small improvement. Avoid major spending.',
+        effects: Object.fromEntries(Object.entries(effects[0]).map(([k, v]) => [k, Math.round(v * 0.4)])),
+        mapEffect: null,
+      },
+    ],
+  };
+}
+
 function showPolicyCard() {
+  if (!state.emergencyResolvedThisTurn && getEmergency()) {
+    state.emergency = getEmergency();
+    document.getElementById('emergency-message').textContent = state.emergency.message;
+    const addressBtn = document.getElementById('emergency-address-btn');
+    const skipBtn = document.getElementById('emergency-skip-btn');
+    addressBtn.onclick = () => {
+      state.showingEmergencyCard = true;
+      state.currentCard = getEmergencyCard(state.emergency.metricKey);
+      renderPolicyCard(state.currentCard);
+      showScreen('screen-policy');
+    };
+    skipBtn.onclick = () => {
+      const key = state.emergency.metricKey;
+      state.prevMeters = { gdp: state.gdp, ecology: state.ecology, equity: state.equity, satisfactionLowIncome: state.satisfactionLowIncome, satisfactionHighIncome: state.satisfactionHighIncome };
+      applyEffects({ [key]: -8 });
+      state.emergency = null;
+      state.emergencyResolvedThisTurn = true;
+      showPolicyCard();
+    };
+    showScreen('screen-emergency');
+    return;
+  }
+
   let card;
   if (state.corporatePressure >= 2) {
     card = POLICY_CARDS.find(c => c.isForcedNegotiation);
@@ -72,6 +168,7 @@ function showPolicyCard() {
     }
   }
   state.currentCard = card;
+  state.showingEmergencyCard = false;
   renderPolicyCard(card);
   showScreen('screen-policy');
 }
@@ -82,13 +179,14 @@ function renderPolicyCard(card) {
     <div class="policy-title">${card.title}</div>
   `;
   document.getElementById('policy-body').textContent = card.description;
-  document.getElementById('policy-theory').textContent = card.theoryNote;
+  document.getElementById('policy-theory').textContent = card.theoryNote || '';
 
   const choicesEl = document.getElementById('policy-choices');
   choicesEl.innerHTML = '<div class="choices-heading">Your Options:</div>';
+  const skipTargetKeys = ['satisfactionLowIncomeTarget', 'satisfactionHighIncomeTarget'];
   card.choices.forEach((choice, i) => {
-    const effectsHtml = Object.entries(choice.effects).map(([key, delta]) => {
-      if (key === 'happinessTarget') return '';
+    const effectsHtml = Object.entries(choice.effects || {}).map(([key, delta]) => {
+      if (skipTargetKeys.includes(key)) return '';
       const cls = delta > 0 ? 'positive' : delta < 0 ? 'negative' : 'neutral';
       const sign = delta > 0 ? '+' : '';
       const label = METERS.find(m => m.key === key)?.label || key;
@@ -100,7 +198,7 @@ function renderPolicyCard(card) {
     btn.setAttribute('aria-label', choice.label);
     btn.innerHTML = `
       <span class="choice-label">${String.fromCharCode(65 + i)}) ${choice.label}</span>
-      <span class="choice-preview">${choice.preview}</span>
+      <span class="choice-preview">${choice.preview || ''}</span>
       <div class="choice-effects">${effectsHtml}</div>
     `;
     btn.onclick = () => applyChoice(i);
@@ -115,13 +213,13 @@ function applyChoice(choiceIndex) {
 
   state.prevMeters = {
     gdp: state.gdp,
-    employment: state.employment,
     ecology: state.ecology,
     equity: state.equity,
-    happiness: state.happiness,
+    satisfactionLowIncome: state.satisfactionLowIncome,
+    satisfactionHighIncome: state.satisfactionHighIncome,
   };
 
-  applyEffects(choice.effects);
+  applyEffects(choice.effects || {});
 
   if (choice.mapEffect) {
     applyMapEffect(choice.mapEffect);
@@ -133,13 +231,19 @@ function applyChoice(choiceIndex) {
 
   state.policyHistory.push({ turn: state.turn, card: card.id, choice: choiceIndex });
 
+  if (state.showingEmergencyCard) {
+    state.emergency = null;
+    state.emergencyResolvedThisTurn = true;
+    state.justResolvedEmergency = true;
+  }
+
   renderConsequenceScreen(card, choice);
   showScreen('screen-consequence');
 }
 
 function renderConsequenceScreen(card, choice) {
   document.getElementById('consequence-summary').textContent =
-    `You chose: "${choice.label}". ${choice.preview}`;
+    `You chose: "${choice.label}". ${choice.preview || ''}`;
 
   const metersEl = document.getElementById('consequence-meters');
   metersEl.innerHTML = METERS.map(m => {
@@ -160,6 +264,15 @@ function renderConsequenceScreen(card, choice) {
 
   const quoteKey = choice.quoteKey || card.quoteKey || 'treadmill_tick';
   document.getElementById('consequence-quote').textContent = QUOTES[quoteKey] || '';
+
+  const nextBtn = document.getElementById('consequence-next-btn');
+  if (nextBtn) {
+    nextBtn.textContent = state.justResolvedEmergency ? 'CONTINUE TO POLICY →' : 'NEXT TURN →';
+    nextBtn.onclick = state.justResolvedEmergency ? () => {
+      state.justResolvedEmergency = false;
+      showPolicyCard();
+    } : nextTurn;
+  }
 }
 
 function nextTurn() {
@@ -173,11 +286,12 @@ function nextTurn() {
     return;
   }
   state.turn++;
-  renderNewsScreen();
-  showScreen('screen-news');
+  state.emergencyResolvedThisTurn = false;
+  renderBoard();
+  showScreen('screen-board');
 }
 
-function renderDashboard(containerId, compact = false) {
+function renderDashboard(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
   el.innerHTML = METERS.map(m => {
@@ -209,11 +323,11 @@ function renderIntroMeters() {
   const el = document.getElementById('intro-meters');
   if (!el) return;
   const descriptions = {
-    gdp:        'Auto-grows each turn — the treadmill in motion',
-    employment: 'Can diverge from GDP when corporations automate',
-    ecology:    'Auto-declines each turn — growth requires ecological withdrawal',
-    equity:     'Who bears the costs of development?',
-    happiness:  'Lags behind policy — slow to rise, slow to fall',
+    gdp:                   'Auto-grows each turn — the treadmill in motion',
+    ecology:               'Auto-declines each turn — growth requires ecological withdrawal',
+    equity:                'Who bears the costs of development?',
+    satisfactionLowIncome: 'Low-income community — lags behind policy',
+    satisfactionHighIncome:  'High-income community — lags behind policy',
   };
   el.innerHTML = `<div class="intro-meter-list">` +
     METERS.map(m => `
@@ -235,18 +349,18 @@ function showEndScreen(gameOverMessage = null) {
   const outcomes = {
     sustainable: {
       icon: '🌿',
-      title: 'SUSTAINABLE VERDANIA',
+      title: 'SUSTAINABLE TREADMILL',
       message: 'You proved that growth and justice can coexist — but only through constant, active resistance to the treadmill\'s logic. This is not the norm. It is the exception.',
     },
     tension: {
       icon: '⚖️',
       title: 'A NATION IN TENSION',
-      message: 'Verdania survives, but unevenly. Some communities bore the burden so others could prosper. The treadmill slowed — it did not stop.',
+      message: 'Treadmill survives, but unevenly. Some communities bore the burden so others could prosper. The treadmill slowed — it did not stop.',
     },
     collapse: {
       icon: '💀',
       title: 'THE TREADMILL WINS',
-      message: gameOverMessage || 'The logic of endless growth consumed Verdania. This is not a metaphor — it is the theory made real. (Schnaiberg 1980)',
+      message: gameOverMessage || 'The logic of endless growth consumed Treadmill. This is not a metaphor — it is the theory made real. (Schnaiberg 1980)',
     },
   };
 

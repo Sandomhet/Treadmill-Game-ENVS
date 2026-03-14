@@ -19,13 +19,13 @@
       <p class="game-subtitle">Can you govern without the treadmill?</p>
       <div class="intro-section">
         <h2>YOUR ROLE</h2>
-        <p>You are the newly elected Prime Minister of Verdania, a developing nation caught between economic growth and ecological survival. Corporations demand expansion. Communities demand justice. The planet has limits.</p>
+        <p>You are the newly elected Prime Minister of Treadmill, a developing nation caught between economic growth and ecological survival. Corporations demand expansion. Communities demand justice. The planet has limits.</p>
       </div>
       <div class="intro-section">
         <h2>HOW TO PLAY</h2>
         <ul>
           <li>Each turn you receive a policy decision to make</li>
-          <li>Your choices affect 5 national metrics and change the map</li>
+          <li>Your choices affect national metrics and change the map</li>
           <li>Survive 10 turns without any metric hitting zero</li>
           <li>The economy grows automatically every turn — but so does environmental damage</li>
           <li>Some communities will bear more costs than others. That is the point.</li>
@@ -39,38 +39,39 @@
     </div>
   </div>
 
-  <!-- Screen 2: Turn Start / News -->
-  <div id="screen-news" class="screen" style="display:none">
-    <div class="news-container">
-      <div class="news-masthead">
-        <span class="news-title">THE VERDANIA GAZETTE</span>
-        <span id="news-turn-label" class="news-turn">TURN 1 OF 10</span>
+  <!-- Screen 2: Merged board — left: News + metrics + button; middle/right: map -->
+  <div id="screen-board" class="screen" style="display:none">
+    <div class="board-layout">
+      <div class="board-left">
+        <div class="news-masthead">
+          <span class="news-title">NEWS</span>
+          <span id="news-turn-label" class="news-turn">TURN 1 OF 10</span>
+        </div>
+        <div id="news-headlines" class="news-headlines"></div>
+        <h3 class="board-meters-heading">NATIONAL STATUS</h3>
+        <div id="board-meters" class="board-meters"></div>
+        <div class="board-footer">
+          <button class="btn-primary" onclick="showPolicyCard()">VIEW POLICY REQUEST →</button>
+        </div>
       </div>
-      <div id="news-headlines" class="news-headlines"></div>
-      <div class="news-meters">
-        <h3>NATIONAL STATUS</h3>
-        <div id="news-meter-bars"></div>
-      </div>
-      <button class="btn-primary" onclick="showScreen('screen-map')">SEE THE MAP →</button>
-    </div>
-  </div>
-
-  <!-- Screen 3: Map + Dashboard -->
-  <div id="screen-map" class="screen" style="display:none">
-    <div class="map-layout">
-      <div class="map-left">
-        <h2 class="screen-heading">VERDANIA — TURN <span id="map-turn">1</span></h2>
+      <div class="board-map-area">
+        <h2 class="screen-heading">TREADMILL — TURN <span id="map-turn">1</span></h2>
         <figure>
-          <canvas id="game-map" width="560" height="420" title="Map of Verdania showing zone types and pollution levels"></canvas>
+          <canvas id="game-map" width="560" height="420" title="Map of Treadmill showing zone types"></canvas>
           <figcaption id="map-legend" class="map-legend"></figcaption>
         </figure>
       </div>
-      <div class="map-right dashboard">
-        <h2 class="screen-heading">NATIONAL METRICS</h2>
-        <div id="dashboard-meters"></div>
-        <div class="dashboard-footer">
-          <button class="btn-primary" onclick="showPolicyCard()">VIEW POLICY REQUEST →</button>
-        </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Emergency (when a metric is critically low) -->
+  <div id="screen-emergency" class="screen" style="display:none">
+    <div class="emergency-container pixel-border">
+      <h2 class="screen-heading">⚠ CRISIS</h2>
+      <p id="emergency-message" class="emergency-message"></p>
+      <div class="emergency-actions">
+        <button class="btn-primary" id="emergency-address-btn">ADDRESS THE CRISIS</button>
+        <button class="btn-secondary" id="emergency-skip-btn">PROCEED WITHOUT ADDRESSING</button>
       </div>
     </div>
   </div>
@@ -94,7 +95,7 @@
       <p id="consequence-summary" class="consequence-summary"></p>
       <div id="consequence-meters" class="consequence-meters"></div>
       <blockquote id="consequence-quote" class="theory-quote"></blockquote>
-      <button class="btn-primary" onclick="nextTurn()">NEXT TURN →</button>
+      <button class="btn-primary" id="consequence-next-btn" onclick="nextTurn()">NEXT TURN →</button>
     </div>
   </div>
 

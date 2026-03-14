@@ -40,6 +40,19 @@
 }
 .btn-choice:hover { border-color: var(--accent-amber); background: #3a3a28; }
 .btn-choice:focus { outline: 2px solid var(--accent-amber); }
+
+.btn-secondary {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 2px solid var(--text-dim);
+  padding: 10px 20px;
+  cursor: pointer;
+  margin-left: 12px;
+  transition: border-color 0.15s, color 0.15s;
+}
+.btn-secondary:hover { border-color: var(--accent-amber); color: var(--accent-amber); }
 .btn-choice .choice-label { font-weight: bold; display: block; margin-bottom: 6px; }
 .btn-choice .choice-preview { color: var(--text-muted); font-size: 12px; display: block; margin-bottom: 8px; }
 .btn-choice .choice-effects { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -1,35 +1,37 @@
+// News items tied to current metrics so players see what is at risk
 function generateHeadlines() {
   const h = [];
   const year = 2025 + (state.turn - 1) * 5;
 
-  if (state.gdp >= 75) h.push('GDP SOARS — VERDANIA ATTRACTS RECORD FOREIGN INVESTMENT');
+  if (state.gdp >= 75) h.push('ECONOMIC GROWTH SOARS — TREADMILL ATTRACTS RECORD INVESTMENT');
   else if (state.gdp >= 55) h.push('ECONOMY GROWS FOR THIRD CONSECUTIVE YEAR');
   else if (state.gdp < 30)  h.push('ECONOMIC CRISIS DEEPENS AS INVESTMENT FLEES');
-  else                       h.push('MIXED ECONOMIC SIGNALS AS GROWTH SLOWS');
+  else if (state.gdp < 45)  h.push('GROWTH SLOWS — MIXED ECONOMIC SIGNALS');
+  else                       h.push('MODERATE GROWTH AS CONSUMER SPENDING HOLDS');
 
-  if (state.ecology < 15)   h.push('EMERGENCY: ECOSYSTEMS AT POINT OF NO RETURN, SCIENTISTS WARN');
-  else if (state.ecology < 30) h.push('RIVER CONTAMINATION LEVELS REACH CRITICAL THRESHOLD');
-  else if (state.ecology < 45) h.push('POLLUTION REPORTS SPARK COMMUNITY PROTESTS NATIONWIDE');
-  else if (state.ecology >= 70) h.push('VERDANIA EARNS REGIONAL ENVIRONMENTAL AWARD');
+  if (state.ecology < 15)   h.push('RIVER POLLUTION AT CRITICAL LEVEL — ECOSYSTEMS NEAR COLLAPSE');
+  else if (state.ecology < 30) h.push('RIVER POLLUTION INCREASING — DOWNSTREAM COMMUNITIES AT RISK');
+  else if (state.ecology < 45) h.push('POLLUTION REPORTS SPARK CONCERN NATIONWIDE');
+  else if (state.ecology >= 70) h.push('WATER QUALITY IMPROVES — REGIONAL AWARD FOR TREADMILL');
 
-  if (state.employment < 20)  h.push('UNEMPLOYMENT CRISIS: WORKERS BLOCKADE GOVERNMENT DISTRICT');
-  else if (state.employment < 35) h.push('JOB LOSSES MOUNT AS FACTORIES AUTOMATE');
-  else if (state.employment >= 70) h.push('LABOR MARKET TIGHTENS — WAGES RISE FOR FIRST TIME IN DECADE');
+  if (state.equity < 20)    h.push('WATCHDOG: ONE DISTRICT BEARS MOST INDUSTRIAL BURDEN');
+  else if (state.equity < 35) h.push('INEQUALITY INDEX REACHES HISTORIC HIGH');
+  else if (state.equity >= 65) h.push('TREADMILL CITED AS MODEL FOR EQUITABLE DEVELOPMENT');
 
-  if (state.equity < 20)    h.push('WATCHDOG REPORT: POOR COMMUNITIES ABSORB 90% OF INDUSTRIAL POLLUTION');
-  else if (state.equity < 35) h.push('INEQUALITY INDEX REACHES HISTORIC HIGH, REPORT FINDS');
-  else if (state.equity >= 65) h.push('VERDANIA CITED AS MODEL FOR EQUITABLE DEVELOPMENT');
+  if (state.satisfactionLowIncome < 25) h.push('COMMUNITY PROTESTS RISING — LOW-INCOME UNREST');
+  else if (state.satisfactionLowIncome < 40) h.push('LOW-INCOME SATISFACTION FALLING — TENSION MOUNTS');
+  else if (state.satisfactionLowIncome >= 70) h.push('LOW-INCOME REPORTS HIGHEST SATISFACTION IN YEARS');
 
-  if (state.happiness < 25)  h.push('POLLS: PUBLIC CONFIDENCE IN GOVERNMENT AT ALL-TIME LOW');
-  else if (state.happiness < 40) h.push('CITIZENS REPORT DECLINING QUALITY OF LIFE IN ANNUAL SURVEY');
-  else if (state.happiness >= 70) h.push('VERDANIANS REPORT HIGHEST LIFE SATISFACTION IN A DECADE');
+  if (state.satisfactionHighIncome < 25) h.push('HIGH-INCOME BACKERS WITHDRAW SUPPORT — CRISIS LOOMING');
+  else if (state.satisfactionHighIncome < 40) h.push('HIGH-INCOME SATISFACTION DECLINING');
+  else if (state.satisfactionHighIncome >= 70) h.push('HIGH-INCOME CONFIDENCE IN GOVERNMENT RISES');
 
-  if (state.factoryLocations.length >= 5) h.push('INDUSTRIALIZATION TRANSFORMS VERDANIA\'S LANDSCAPE FOREVER');
+  if (state.factoryLocations.length >= 5) h.push('INDUSTRIALIZATION TRANSFORMS TREADMILL\'S LANDSCAPE');
   if (state.factoryLocations.length >= 3) h.push('FACTORY EXPANSION CONTINUES AS CORPORATE LOBBYING INTENSIFIES');
 
   if (state.corporatePressure >= 2) h.push('INDUSTRY GROUPS THREATEN TO RELOCATE UNLESS REGULATIONS EASE');
 
-  h.push(`${year} — VERDANIA ENTERS YEAR ${state.turn * 5} OF YOUR ADMINISTRATION`);
+  h.push(`${year} — TREADMILL ENTERS YEAR ${state.turn * 5} OF YOUR ADMINISTRATION`);
 
   return h;
 }

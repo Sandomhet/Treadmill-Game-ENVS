@@ -43,60 +43,63 @@
 }
 .intro-meter-desc { color: var(--text-muted); }
 
-/* ── Screen 2: News ── */
-.news-container {
-  max-width: 700px;
+/* ── Screen 2: Merged board (News + metrics left, map middle/right) ── */
+.board-layout {
+  display: flex;
+  gap: 24px;
   width: 100%;
-  background: var(--bg-panel);
-  padding: 32px;
+  max-width: 1200px;
   margin: auto;
+  align-items: flex-start;
+}
+.board-left {
+  flex: 0 0 320px;
+  background: var(--bg-panel);
+  padding: 24px;
   border: 1px solid var(--text-dim);
 }
-.news-masthead {
+.board-left .news-masthead {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   border-bottom: 3px double var(--accent-amber);
-  padding-bottom: 12px;
-  margin-bottom: 20px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
 }
-.news-title {
+.board-left .news-title {
   font-family: 'Press Start 2P', monospace;
   font-size: 11px;
   color: var(--accent-amber);
 }
-.news-turn {
+.board-left .news-turn {
   font-size: 10px;
   color: var(--text-muted);
 }
-.news-headlines { margin-bottom: 24px; }
+.board-left .news-headlines { margin-bottom: 16px; }
 .headline-item {
   border-bottom: 1px solid var(--text-dim);
-  padding: 10px 0;
-  font-size: 13px;
+  padding: 8px 0;
+  font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .headline-item::before { content: "▶ "; color: var(--accent-amber); }
-.news-meters h3 {
+.board-meters-heading {
   font-size: 9px;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
+.board-meters { margin-bottom: 16px; }
+.board-footer { margin-top: 16px; }
 
-/* ── Screen 3: Map ── */
-.map-layout {
-  display: flex;
-  gap: 24px;
-  width: 100%;
-  max-width: 1100px;
-  margin: auto;
-  align-items: flex-start;
+.board-map-area {
+  flex: 1;
+  min-width: 0;
 }
-.map-left { flex: 0 0 auto; }
+.board-map-area .screen-heading { margin-bottom: 10px; }
 #game-map {
   display: block;
   image-rendering: pixelated;
@@ -117,14 +120,27 @@
   border-radius: 1px;
   flex-shrink: 0;
 }
-.map-right.dashboard {
-  flex: 1;
+
+/* ── Screen 3: Emergency ── */
+.emergency-container {
+  max-width: 560px;
+  width: 100%;
   background: var(--bg-panel);
-  padding: 24px;
-  border: 1px solid var(--text-dim);
-  min-width: 260px;
+  padding: 36px;
+  margin: auto;
 }
-.dashboard-footer { margin-top: 24px; }
+.emergency-message {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+.emergency-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
 
 /* ── Screen 4: Policy ── */
 .policy-container {
