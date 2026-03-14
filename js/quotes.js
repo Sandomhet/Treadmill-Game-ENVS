@@ -1,0 +1,17 @@
+const QUOTES = {
+  factory_general:  '"Each round of investment weakened the employment situation for production workers and worsened environmental conditions, but it increased profits." — Gould, Pellow & Schnaiberg (2004)',
+  factory_poor:     '"Environmental Justice demands that no community bear a disproportionate share of negative environmental consequences resulting from industrial operations." — Principles of Environmental Justice (1991)',
+  factory_refused:  '"Nonelite treadmill participants alter social system–ecosystem interactions through pressuring private capital and state decision makers to make more pro-environmental decisions." — Gould, Pellow & Schnaiberg (2004)',
+  fishing:          '"We are eating the ocean alive — the depletion of fish stocks is accelerated by state subsidies to industrial fleets." — Daniel Pauly (2009)',
+  wilderness:       '"Far from being the one place on Earth that stands apart from humanity, wilderness is quite profoundly a human creation." — William Cronon (1996)',
+  indigenous:       '"Indigenous peoples\' relationships with the natural world are living systems of knowledge that have sustained ecosystems for millennia." — Mariaelena Huambachano (2018)',
+  military:         '"Military activities constitute one of the most significant yet understudied sources of environmental degradation globally." — Jorgenson et al. (2016)',
+  automation:       '"The treadmill of production led to higher and higher levels of demand for natural resources for a given level of social welfare, while weakening employment." — Gould, Pellow & Schnaiberg (2004)',
+  labor:            '"The state-capital alliance creates structural barriers to meaningful environmental and labor protections." — Gould, Pellow & Schnaiberg (2004)',
+  corporate_tax:    '"Producers\' access to capital and their assessment of profitability drive decisions that determine access to natural resources and ecosystem waste sinks." — Gould, Pellow & Schnaiberg (2004)',
+  toxic_waste:      '"Environmental Justice calls for universal protection from the extraction, production and disposal of toxic and hazardous wastes." — Principles of Environmental Justice (1991)',
+  green_energy:     '"The treadmill model challenges us to ask whether ecological modernization can address the fundamental growth imperatives of capitalism." — Gould, Pellow & Schnaiberg (2004)',
+  food_sovereignty: '"Indigenous food sovereignty is an act of decolonization — it restores ecological knowledge, community health, and land stewardship." — Mariaelena Huambachano (2018)',
+  equity_win:       '"Environmental Justice affirms the fundamental right to political, economic, cultural and environmental self-determination of all peoples." — Principles of Environmental Justice (1991)',
+  treadmill_tick:   '"The treadmill is not a metaphor — it is the actual structure of capitalist accumulation, requiring perpetual growth that perpetually degrades the ecological base." — Schnaiberg (1980)',
+};

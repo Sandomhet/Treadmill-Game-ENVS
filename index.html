@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Treadmill Nation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+
+  <!-- Screen 1: Intro -->
+  <div id="screen-intro" class="screen">
+    <div class="intro-container pixel-border">
+      <h1 class="game-title">THE TREADMILL NATION</h1>
+      <p class="game-subtitle">Can you govern without the treadmill?</p>
+      <div class="intro-section">
+        <h2>YOUR ROLE</h2>
+        <p>You are the newly elected Prime Minister of Verdania, a developing nation caught between economic growth and ecological survival. Corporations demand expansion. Communities demand justice. The planet has limits.</p>
+      </div>
+      <div class="intro-section">
+        <h2>HOW TO PLAY</h2>
+        <ul>
+          <li>Each turn you receive a policy decision to make</li>
+          <li>Your choices affect 5 national metrics and change the map</li>
+          <li>Survive 10 turns without any metric hitting zero</li>
+          <li>The economy grows automatically every turn — but so does environmental damage</li>
+          <li>Some communities will bear more costs than others. That is the point.</li>
+        </ul>
+      </div>
+      <div class="intro-section">
+        <h2>THE FIVE METERS</h2>
+        <div id="intro-meters"></div>
+      </div>
+      <button class="btn-primary" onclick="startGame()">BEGIN YOUR TERM</button>
+    </div>
+  </div>
+
+  <!-- Screen 2: Turn Start / News -->
+  <div id="screen-news" class="screen" style="display:none">
+    <div class="news-container">
+      <div class="news-masthead">
+        <span class="news-title">THE VERDANIA GAZETTE</span>
+        <span id="news-turn-label" class="news-turn">TURN 1 OF 10</span>
+      </div>
+      <div id="news-headlines" class="news-headlines"></div>
+      <div class="news-meters">
+        <h3>NATIONAL STATUS</h3>
+        <div id="news-meter-bars"></div>
+      </div>
+      <button class="btn-primary" onclick="showScreen('screen-map')">SEE THE MAP →</button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Map + Dashboard -->
+  <div id="screen-map" class="screen" style="display:none">
+    <div class="map-layout">
+      <div class="map-left">
+        <h2 class="screen-heading">VERDANIA — TURN <span id="map-turn">1</span></h2>
+        <figure>
+          <canvas id="game-map" width="560" height="420" title="Map of Verdania showing zone types and pollution levels"></canvas>
+          <figcaption id="map-legend" class="map-legend"></figcaption>
+        </figure>
+      </div>
+      <div class="map-right dashboard">
+        <h2 class="screen-heading">NATIONAL METRICS</h2>
+        <div id="dashboard-meters"></div>
+        <div class="dashboard-footer">
+          <button class="btn-primary" onclick="showPolicyCard()">VIEW POLICY REQUEST →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Policy Card -->
+  <div id="screen-policy" class="screen" style="display:none">
+    <div class="policy-container">
+      <div class="policy-card pixel-border">
+        <div id="policy-header" class="policy-header"></div>
+        <div id="policy-body" class="policy-body"></div>
+        <div id="policy-theory" class="policy-theory"></div>
+        <div id="policy-choices" class="policy-choices"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 5: Consequence -->
+  <div id="screen-consequence" class="screen" style="display:none">
+    <div class="consequence-container pixel-border">
+      <h2 class="screen-heading">DECISION RECORDED</h2>
+      <p id="consequence-summary" class="consequence-summary"></p>
+      <div id="consequence-meters" class="consequence-meters"></div>
+      <blockquote id="consequence-quote" class="theory-quote"></blockquote>
+      <button class="btn-primary" onclick="nextTurn()">NEXT TURN →</button>
+    </div>
+  </div>
+
+  <!-- Screen 6: End -->
+  <div id="screen-end" class="screen" style="display:none">
+    <div class="end-container pixel-border">
+      <div id="end-icon" class="end-icon"></div>
+      <h2 id="end-title" class="end-title"></h2>
+      <p id="end-message" class="end-message"></p>
+      <div id="end-report" class="end-report"></div>
+      <button class="btn-primary" onclick="initGame()">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script src="js/state.js"></script>
+  <script src="js/quotes.js"></script>
+  <script src="js/headlines.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
