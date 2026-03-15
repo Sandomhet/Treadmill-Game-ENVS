@@ -3,10 +3,10 @@ function initGame() {
   state.gdp = 55;
   state.ecology = 65;
   state.equity = 60;
-  state.satisfactionLowIncome = 60;
-  state.satisfactionHighIncome = 60;
-  state.satisfactionLowIncomeTarget = 60;
-  state.satisfactionHighIncomeTarget = 60;
+  state.poor = 60;
+  state.rich = 60;
+  state.poorTarget = 60;
+  state.richTarget = 60;
   state.prevMeters = {};
   state.corporatePressure = 0;
   state.gameOver = false;
@@ -70,21 +70,21 @@ function renderBoard() {
 
 function getEmergencyCard(metricKey) {
   const labels = {
-    satisfactionLowIncome: 'Low-income community',
-    satisfactionHighIncome: 'High-income community',
-    ecology: 'Ecological health',
-    equity: 'Equity',
+    poor: 'Low-income community',
+    rich: 'High-income community',
+    ecology: 'Environmental health',
+    equity: 'Social Equity',
     gdp: 'Economic Growth',
   };
   const label = labels[metricKey] || metricKey;
   const effectsMap = {
-    satisfactionLowIncome: [
-      { satisfactionLowIncome: +15, satisfactionLowIncomeTarget: +10, gdp: -3 },
-      { satisfactionLowIncome: +8, satisfactionLowIncomeTarget: +5, equity: +3 },
+    poor: [
+      { poor: +15, poorTarget: +10, gdp: -3 },
+      { poor: +8, poorTarget: +5, equity: +3 },
     ],
-    satisfactionHighIncome: [
-      { satisfactionHighIncome: +15, satisfactionHighIncomeTarget: +10, gdp: -2 },
-      { satisfactionHighIncome: +8, equity: +2 },
+    rich: [
+      { rich: +15, richTarget: +10, gdp: -2 },
+      { rich: +8, equity: +2 },
     ],
     ecology: [
       { ecology: +12, gdp: -4 },
@@ -92,7 +92,7 @@ function getEmergencyCard(metricKey) {
     ],
     equity: [
       { equity: +12, gdp: -3 },
-      { equity: +6, satisfactionLowIncomeTarget: +3 },
+      { equity: +6, poorTarget: +3 },
     ],
     gdp: [
       { gdp: +10, ecology: -5, equity: -3 },
@@ -146,7 +146,7 @@ function showPolicyCard() {
     };
     skipBtn.onclick = () => {
       const key = state.emergency.metricKey;
-      state.prevMeters = { gdp: state.gdp, ecology: state.ecology, equity: state.equity, satisfactionLowIncome: state.satisfactionLowIncome, satisfactionHighIncome: state.satisfactionHighIncome };
+      state.prevMeters = { gdp: state.gdp, ecology: state.ecology, equity: state.equity, poor: state.poor, rich: state.rich };
       applyEffects({ [key]: -8 });
       state.emergency = null;
       state.emergencyResolvedThisTurn = true;
@@ -183,7 +183,7 @@ function renderPolicyCard(card) {
 
   const choicesEl = document.getElementById('policy-choices');
   choicesEl.innerHTML = '<div class="choices-heading">Your Options:</div>';
-  const skipTargetKeys = ['satisfactionLowIncomeTarget', 'satisfactionHighIncomeTarget'];
+  const skipTargetKeys = ['poorTarget', 'richTarget'];
   card.choices.forEach((choice, i) => {
     const effectsHtml = Object.entries(choice.effects || {}).map(([key, delta]) => {
       if (skipTargetKeys.includes(key)) return '';
@@ -215,8 +215,8 @@ function applyChoice(choiceIndex) {
     gdp: state.gdp,
     ecology: state.ecology,
     equity: state.equity,
-    satisfactionLowIncome: state.satisfactionLowIncome,
-    satisfactionHighIncome: state.satisfactionHighIncome,
+    poor: state.poor,
+    rich: state.rich,
   };
 
   applyEffects(choice.effects || {});
@@ -326,8 +326,8 @@ function renderIntroMeters() {
     gdp:                   'Auto-grows each turn — the treadmill in motion',
     ecology:               'Auto-declines each turn — growth requires ecological withdrawal',
     equity:                'Who bears the costs of development?',
-    satisfactionLowIncome: 'Low-income community — lags behind policy',
-    satisfactionHighIncome:  'High-income community — lags behind policy',
+    poor: 'Low-income community — lags behind policy',
+    rich:  'High-income community — lags behind policy',
   };
   el.innerHTML = `<div class="intro-meter-list">` +
     METERS.map(m => `
@@ -386,4 +386,7 @@ function showEndScreen(gameOverMessage = null) {
   showScreen('screen-end');
 }
 
-window.addEventListener('DOMContentLoaded', initGame);
+window.addEventListener('DOMContentLoaded', () => {
+  initGame();
+  initMapInteraction();
+});

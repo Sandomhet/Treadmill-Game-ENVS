@@ -1,37 +1,37 @@
 // News items tied to current metrics so players see what is at risk
 function generateHeadlines() {
   const h = [];
-  const year = 2025 + (state.turn - 1) * 5;
+  const year = 2025 + (state.turn - 1);
 
-  if (state.gdp >= 75) h.push('ECONOMIC GROWTH SOARS — TREADMILL ATTRACTS RECORD INVESTMENT');
-  else if (state.gdp >= 55) h.push('ECONOMY GROWS FOR THIRD CONSECUTIVE YEAR');
-  else if (state.gdp < 30)  h.push('ECONOMIC CRISIS DEEPENS AS INVESTMENT FLEES');
-  else if (state.gdp < 45)  h.push('GROWTH SLOWS — MIXED ECONOMIC SIGNALS');
-  else                       h.push('MODERATE GROWTH AS CONSUMER SPENDING HOLDS');
+  if (state.gdp >= 75) h.push('Economic Growth Soars — Treadmill Attracts Record Investment');
+  else if (state.gdp >= 55) h.push('Economy Grows For Third Consecutive Year');
+  else if (state.gdp < 30)  h.push('Economic Crisis Deepens As Investment Flees');
+  else if (state.gdp < 45)  h.push('Growth Slows — Mixed Economic Signals');
+  else                       h.push('Moderate Growth As Consumer Spending Holds');
 
-  if (state.ecology < 15)   h.push('RIVER POLLUTION AT CRITICAL LEVEL — ECOSYSTEMS NEAR COLLAPSE');
-  else if (state.ecology < 30) h.push('RIVER POLLUTION INCREASING — DOWNSTREAM COMMUNITIES AT RISK');
-  else if (state.ecology < 45) h.push('POLLUTION REPORTS SPARK CONCERN NATIONWIDE');
-  else if (state.ecology >= 70) h.push('WATER QUALITY IMPROVES — REGIONAL AWARD FOR TREADMILL');
+  if (state.ecology < 15)   h.push('River Pollution At Critical Level — Ecosystems Near Collapse');
+  else if (state.ecology < 30) h.push('River Pollution Increasing — Downstream Communities At Risk');
+  else if (state.ecology < 45) h.push('Pollution Reports Spark Concern Nationwide');
+  else if (state.ecology >= 70) h.push('Water Quality Improves — Regional Award For Treadmill');
 
-  if (state.equity < 20)    h.push('WATCHDOG: ONE DISTRICT BEARS MOST INDUSTRIAL BURDEN');
-  else if (state.equity < 35) h.push('INEQUALITY INDEX REACHES HISTORIC HIGH');
-  else if (state.equity >= 65) h.push('TREADMILL CITED AS MODEL FOR EQUITABLE DEVELOPMENT');
+  if (state.equity < 20)    h.push('Watchdog: One District Bears Most Industrial Burden');
+  else if (state.equity < 35) h.push('Inequality Index Reaches Historic High');
+  else if (state.equity >= 65) h.push('Treadmill Cited As Model For Equitable Development');
 
-  if (state.satisfactionLowIncome < 25) h.push('COMMUNITY PROTESTS RISING — LOW-INCOME UNREST');
-  else if (state.satisfactionLowIncome < 40) h.push('LOW-INCOME SATISFACTION FALLING — TENSION MOUNTS');
-  else if (state.satisfactionLowIncome >= 70) h.push('LOW-INCOME REPORTS HIGHEST SATISFACTION IN YEARS');
+  if (state.poor < 25) h.push('Community Protests Rising — Low-Income Unrest');
+  else if (state.poor < 40) h.push('Low-Income Satisfaction Falling — Tension Mounts');
+  else if (state.poor >= 70) h.push('Low-Income Reports Highest Satisfaction In Years');
 
-  if (state.satisfactionHighIncome < 25) h.push('HIGH-INCOME BACKERS WITHDRAW SUPPORT — CRISIS LOOMING');
-  else if (state.satisfactionHighIncome < 40) h.push('HIGH-INCOME SATISFACTION DECLINING');
-  else if (state.satisfactionHighIncome >= 70) h.push('HIGH-INCOME CONFIDENCE IN GOVERNMENT RISES');
+  if (state.rich < 25) h.push('High-Income Backers Withdraw Support — Crisis Looming');
+  else if (state.rich < 40) h.push('High-Income Satisfaction Declining');
+  else if (state.rich >= 70) h.push('High-Income Confidence In Government Rises');
 
-  if (state.factoryLocations.length >= 5) h.push('INDUSTRIALIZATION TRANSFORMS TREADMILL\'S LANDSCAPE');
-  if (state.factoryLocations.length >= 3) h.push('FACTORY EXPANSION CONTINUES AS CORPORATE LOBBYING INTENSIFIES');
+  if (state.factoryLocations.length >= 5) h.push('Industrialization Transforms Treadmill\'s Landscape');
+  if (state.factoryLocations.length >= 3) h.push('Factory Expansion Continues As Corporate Lobbying Intensifies');
 
-  if (state.corporatePressure >= 2) h.push('INDUSTRY GROUPS THREATEN TO RELOCATE UNLESS REGULATIONS EASE');
+  if (state.corporatePressure >= 2) h.push('Industry Groups Threaten To Relocate Unless Regulations Ease');
 
-  h.push(`${year} — TREADMILL ENTERS YEAR ${state.turn * 5} OF YOUR ADMINISTRATION`);
+  h.push(`${year} — Treadmill Enters Year ${state.turn} Of Your Administration`);
 
   return h;
 }
