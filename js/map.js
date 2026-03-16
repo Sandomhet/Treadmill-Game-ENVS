@@ -1,7 +1,7 @@
 const TILE_W = 44;
 const TILE_H = 22;
-const MAP_COLS = 18;
-const MAP_ROWS = 14;
+const MAP_COLS = 24;
+const MAP_ROWS = 18;
 
 const ZONE_BASE_COLORS = {
   'WI':  '#4a9c3a',
@@ -589,29 +589,23 @@ function renderMap() {
   }
 }
 
-// --- Legend ---
+// --- Legend (from ZONES to match map) ---
+
+const LEGEND_ORDER = ['WI', 'RV', 'IN', 'IG', 'PO', 'RH', 'IND', 'PK', 'FA', 'PL', 'EM'];
 
 function renderMapLegend() {
   const legend = document.getElementById('map-legend');
   if (!legend) return;
-  const entries = [
-    ['Wilderness',        '#4a9c3a'],
-    ['River / Coast',     '#1a7a9a'],
-    ['Farmland',          '#a8cc30'],
-    ['Indigenous Land',   '#c8a030'],
-    ['Low-income Community',    '#c87830'],
-    ['High-income Community', '#3858c8'],
-    ['Industrial Zone',   '#888878'],
-    ['Park',              '#3a8c28'],
-    ['Factory (built)',   '#585850'],
-    ['Pollution',          '#686050'],
-  ];
-  legend.innerHTML = entries.map(([name, color]) =>
-    `<span class="legend-item">
-      <span class="legend-dot" style="background:${color}"></span>
-      ${name}
-    </span>`
-  ).join('');
+  legend.innerHTML = LEGEND_ORDER
+    .filter(k => ZONES[k])
+    .map(k => {
+      const { name, color } = ZONES[k];
+      return `<span class="legend-item">
+        <span class="legend-dot" style="background:${color}"></span>
+        ${name}
+      </span>`;
+    })
+    .join('');
 }
 
 // --- Map Effects ---
@@ -679,6 +673,8 @@ function onTileClicked(col, row) {
 function initMapInteraction() {
   const canvas = document.getElementById('game-map');
 
+  const tooltip = document.getElementById('map-tooltip');
+
   canvas.addEventListener('mousemove', (e) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -687,11 +683,32 @@ function initMapInteraction() {
     const my = (e.clientY - rect.top) * scaleY;
 
     const { col, row } = fromIso(mx, my);
+    const inBounds = col >= 0 && col < MAP_COLS && row >= 0 && row < MAP_ROWS;
 
-    if (col !== state.hoveredCol || row !== state.hoveredRow) {
+    if (inBounds && (col !== state.hoveredCol || row !== state.hoveredRow)) {
       state.hoveredCol = col;
       state.hoveredRow = row;
       renderMap();
+    } else if (!inBounds && (state.hoveredCol >= 0 || state.hoveredRow >= 0)) {
+      state.hoveredCol = -1;
+      state.hoveredRow = -1;
+      renderMap();
+    }
+
+    if (tooltip) {
+      if (inBounds) {
+        const tile = state.tileState[row][col];
+        const zoneName = ZONES[tile?.zone]?.name || tile?.zone || 'Unknown';
+        const pollutionStr = tile?.pollution > 0.01 ? ` (${Math.round(tile.pollution * 100)}% pollution)` : '';
+        tooltip.textContent = zoneName + pollutionStr;
+        tooltip.classList.add('visible');
+        tooltip.style.left = (e.clientX + 14) + 'px';
+        tooltip.style.top = (e.clientY + 14) + 'px';
+        tooltip.setAttribute('aria-hidden', 'false');
+      } else {
+        tooltip.classList.remove('visible');
+        tooltip.setAttribute('aria-hidden', 'true');
+      }
     }
   });
 
@@ -699,6 +716,10 @@ function initMapInteraction() {
     state.hoveredCol = -1;
     state.hoveredRow = -1;
     renderMap();
+    if (tooltip) {
+      tooltip.classList.remove('visible');
+      tooltip.setAttribute('aria-hidden', 'true');
+    }
   });
 
   canvas.addEventListener('click', (e) => {

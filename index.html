@@ -16,7 +16,7 @@
   <div id="screen-intro" class="screen">
     <div class="intro-container pixel-border">
       <h1 class="game-title">THE TREADMILL NATION</h1>
-      <p class="game-subtitle">Can you govern without the treadmill?</p>
+      <p class="game-subtitle">Can you govern the nation without collapse?</p>
       <div class="intro-section">
         <h2>YOUR ROLE</h2>
         <p>You are the newly elected Prime Minister of Treadmill, a developing nation caught between economic growth and ecological survival. Corporations demand expansion. Communities demand justice. The planet has limits.</p>
@@ -55,9 +55,10 @@
         </div>
       </div>
       <div class="board-map-area">
-        <h2 class="screen-heading">TREADMILL — TURN <span id="map-turn">1</span></h2>
+        <h2 class="screen-heading">TREADMILL MAP — TURN <span id="map-turn">1</span> OF 10</h2>
         <figure>
-          <canvas id="game-map" width="800" height="460" title="Map of Treadmill showing zone types"></canvas>
+          <canvas id="game-map" width="920" height="520"></canvas>
+        <div id="map-tooltip" class="map-tooltip" aria-hidden="true"></div>
           <figcaption id="map-legend" class="map-legend"></figcaption>
         </figure>
       </div>

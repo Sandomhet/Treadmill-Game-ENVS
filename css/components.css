@@ -40,6 +40,7 @@
 }
 .btn-choice:hover { border-color: var(--accent-amber); background: #3a3a28; }
 .btn-choice:focus { outline: 2px solid var(--accent-amber); }
+.btn-choice.selected { border-color: var(--accent-amber); background: #3a3828; box-shadow: 0 0 0 2px var(--accent-amber); }
 
 .btn-secondary {
   font-family: 'Press Start 2P', monospace;

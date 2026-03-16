@@ -141,6 +141,7 @@ function showPolicyCard() {
     addressBtn.onclick = () => {
       state.showingEmergencyCard = true;
       state.currentCard = getEmergencyCard(state.emergency.metricKey);
+      state.selectedChoiceIndex = null;
       renderPolicyCard(state.currentCard);
       showScreen('screen-policy');
     };
@@ -169,6 +170,7 @@ function showPolicyCard() {
   }
   state.currentCard = card;
   state.showingEmergencyCard = false;
+  state.selectedChoiceIndex = null;
   renderPolicyCard(card);
   showScreen('screen-policy');
 }
@@ -179,11 +181,15 @@ function renderPolicyCard(card) {
     <div class="policy-title">${card.title}</div>
   `;
   document.getElementById('policy-body').textContent = card.description;
-  document.getElementById('policy-theory').textContent = card.theoryNote || '';
+  const theoryEl = document.getElementById('policy-theory');
+  theoryEl.textContent = card.theoryNote || '';
+  theoryEl.style.display = (card.theoryNote && card.theoryNote.trim()) ? 'block' : 'none';
 
   const choicesEl = document.getElementById('policy-choices');
   choicesEl.innerHTML = '<div class="choices-heading">Your Options:</div>';
   const skipTargetKeys = ['poorTarget', 'richTarget'];
+  const selected = state.selectedChoiceIndex;
+
   card.choices.forEach((choice, i) => {
     const effectsHtml = Object.entries(choice.effects || {}).map(([key, delta]) => {
       if (skipTargetKeys.includes(key)) return '';
@@ -194,16 +200,34 @@ function renderPolicyCard(card) {
     }).filter(Boolean).join('');
 
     const btn = document.createElement('button');
-    btn.className = 'btn-choice';
+    btn.className = 'btn-choice' + (selected === i ? ' selected' : '');
     btn.setAttribute('aria-label', choice.label);
+    btn.setAttribute('aria-pressed', selected === i ? 'true' : 'false');
     btn.innerHTML = `
       <span class="choice-label">${String.fromCharCode(65 + i)}) ${choice.label}</span>
       <span class="choice-preview">${choice.preview || ''}</span>
       <div class="choice-effects">${effectsHtml}</div>
     `;
-    btn.onclick = () => applyChoice(i);
+    btn.onclick = () => {
+      state.selectedChoiceIndex = i;
+      renderPolicyCard(state.currentCard);
+    };
     choicesEl.appendChild(btn);
   });
+
+  const confirmWrap = document.createElement('div');
+  confirmWrap.className = 'policy-confirm-wrap';
+  const confirmBtn = document.createElement('button');
+  confirmBtn.className = 'btn-primary';
+  confirmBtn.textContent = 'CONFIRM CHOICE';
+  confirmBtn.disabled = selected === null || selected === undefined;
+  confirmBtn.onclick = () => {
+    if (state.selectedChoiceIndex !== null && state.selectedChoiceIndex !== undefined) {
+      applyChoice(state.selectedChoiceIndex);
+    }
+  };
+  confirmWrap.appendChild(confirmBtn);
+  choicesEl.appendChild(confirmWrap);
 }
 
 function applyChoice(choiceIndex) {

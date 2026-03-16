@@ -97,13 +97,29 @@
 .board-map-area {
   flex: 1;
   min-width: 0;
+  position: relative;
 }
+.board-map-area figure { position: relative; margin: 0; }
 .board-map-area .screen-heading { margin-bottom: 10px; }
 #game-map {
   display: block;
   image-rendering: pixelated;
   border: 2px solid var(--accent-amber);
 }
+.map-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 6px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--accent-amber);
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+  white-space: nowrap;
+}
+.map-tooltip.visible { display: block; }
 .map-legend {
   display: flex;
   flex-wrap: wrap;
@@ -184,6 +200,8 @@
   border-left: 2px solid var(--text-dim);
 }
 .policy-choices { display: flex; flex-direction: column; }
+.policy-confirm-wrap { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--text-dim); }
+.policy-confirm-wrap .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .choices-heading {
   font-size: 9px;
   color: var(--text-muted);
