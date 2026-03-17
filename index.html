@@ -24,41 +24,51 @@
       <div class="intro-section">
         <h2>HOW TO PLAY</h2>
         <ul>
-          <li>Each turn you receive a policy decision to make</li>
-          <li>Your choices affect national metrics and change the map</li>
-          <li>Survive 10 turns without any metric hitting zero</li>
+          <li>Each turn gives you 2 map action points</li>
+          <li>Spend points on map actions: build factory, park, houses, or clean-up</li>
+          <li>You must resolve the turn's policy action before ending turn</li>
           <li>The economy grows automatically every turn — but so does environmental damage</li>
-          <li>Some communities will bear more costs than others. That is the point.</li>
+          <li>Survive 10 turns without any meter hitting zero</li>
         </ul>
       </div>
       <div class="intro-section">
         <h2>THE FIVE METERS</h2>
         <div id="intro-meters"></div>
       </div>
+      <div class="intro-section">
+        <h2>TERM OBJECTIVES</h2>
+        <div id="intro-objectives" class="objective-list"></div>
+      </div>
       <button class="btn-primary" onclick="startGame()">BEGIN YOUR TERM</button>
     </div>
   </div>
 
-  <!-- Screen 2: Merged board — left: News + metrics + button; middle/right: map -->
+  <!-- Screen 2: Turn board -->
   <div id="screen-board" class="screen" style="display:none">
     <div class="board-layout">
       <div class="board-left">
-        <div class="news-masthead">
-          <span class="news-title">NEWS</span>
-          <span id="news-turn-label" class="news-turn">TURN 1 OF 10</span>
+        <div class="turn-masthead">
+          <span class="turn-title">NATIONAL STATUS</span>
         </div>
-        <div id="news-headlines" class="news-headlines"></div>
-        <h3 class="board-meters-heading">NATIONAL STATUS</h3>
+        <h3 class="board-meters-heading">TERM OBJECTIVES</h3>
+        <div id="board-objectives" class="objective-list board-objectives"></div>
+        <h3 class="board-meters-heading">NATIONAL METRICS</h3>
         <div id="board-meters" class="board-meters"></div>
+        <h3 class="board-meters-heading">POLICY ACTION (REQUIRED)</h3>
+        <div id="board-policy-panel" class="board-policy-panel"></div>
+        <h3 class="board-meters-heading">MAP ACTIONS</h3>
+        <div id="board-map-action-info" class="board-map-action-info"></div>
         <div class="board-footer">
-          <button class="btn-primary" onclick="showPolicyCard()">VIEW POLICY REQUEST →</button>
+          <button class="btn-primary" id="board-end-turn-btn" onclick="resolveEndTurn()">END TURN →</button>
         </div>
       </div>
       <div class="board-map-area">
         <h2 class="screen-heading">TREADMILL MAP — TURN <span id="map-turn">1</span> OF 10</h2>
         <figure>
           <canvas id="game-map" width="920" height="520"></canvas>
-        <div id="map-tooltip" class="map-tooltip" aria-hidden="true"></div>
+          <div id="map-fx-layer" class="map-fx-layer" aria-hidden="true"></div>
+          <div id="tile-action-menu" class="tile-action-menu" aria-hidden="true"></div>
+          <div id="map-tooltip" class="map-tooltip" aria-hidden="true"></div>
           <figcaption id="map-legend" class="map-legend"></figcaption>
         </figure>
       </div>
@@ -96,7 +106,7 @@
       <p id="consequence-summary" class="consequence-summary"></p>
       <div id="consequence-meters" class="consequence-meters"></div>
       <blockquote id="consequence-quote" class="theory-quote"></blockquote>
-      <button class="btn-primary" id="consequence-next-btn" onclick="nextTurn()">NEXT TURN →</button>
+      <button class="btn-primary" id="consequence-next-btn">CONTINUE →</button>
     </div>
   </div>
 
@@ -106,6 +116,7 @@
       <div id="end-icon" class="end-icon"></div>
       <h2 id="end-title" class="end-title"></h2>
       <p id="end-message" class="end-message"></p>
+      <div id="end-stars" class="end-stars"></div>
       <div id="end-report" class="end-report"></div>
       <button class="btn-primary" onclick="initGame()">PLAY AGAIN</button>
     </div>
@@ -113,7 +124,6 @@
 
   <script src="js/state.js"></script>
   <script src="js/quotes.js"></script>
-  <script src="js/headlines.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/map.js"></script>
   <script src="js/game.js"></script>

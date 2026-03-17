@@ -24,6 +24,7 @@
 .btn-primary:hover { background: #e0bc5a; }
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:focus { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .btn-choice {
   background: var(--bg-card);
@@ -41,6 +42,7 @@
 .btn-choice:hover { border-color: var(--accent-amber); background: #3a3a28; }
 .btn-choice:focus { outline: 2px solid var(--accent-amber); }
 .btn-choice.selected { border-color: var(--accent-amber); background: #3a3828; box-shadow: 0 0 0 2px var(--accent-amber); }
+.btn-choice:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-secondary {
   font-family: 'Press Start 2P', monospace;

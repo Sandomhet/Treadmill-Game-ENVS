@@ -558,6 +558,18 @@ function drawHoverHighlight(ctx, x, y) {
   ctx.stroke();
 }
 
+function drawSelectedHighlight(ctx, x, y) {
+  ctx.strokeStyle = 'rgba(110,200,255,0.95)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + TILE_W / 2, y + TILE_H / 2);
+  ctx.lineTo(x, y + TILE_H);
+  ctx.lineTo(x - TILE_W / 2, y + TILE_H / 2);
+  ctx.closePath();
+  ctx.stroke();
+}
+
 // --- Main Render (Painter's Algorithm) ---
 
 function renderMap() {
@@ -584,6 +596,9 @@ function renderMap() {
 
       if (col === state.hoveredCol && row === state.hoveredRow) {
         drawHoverHighlight(ctx, x, y);
+      }
+      if (state.selectedTile && col === state.selectedTile.col && row === state.selectedTile.row) {
+        drawSelectedHighlight(ctx, x, y);
       }
     }
   }
@@ -664,10 +679,10 @@ function applyMapEffect(effect) {
 
 // --- Mouse Interaction ---
 
-function onTileClicked(col, row) {
-  const tile = state.tileState[row][col];
-  const zoneName = ZONES[tile.zone]?.name || tile.zone;
-  const pollution = tile.pollution > 0.01 ? ` | Pollution: ${Math.round(tile.pollution * 100)}%` : '';
+function onTileClicked(col, row, clientX, clientY) {
+  if (typeof handleMapTileSelect === 'function') {
+    handleMapTileSelect(col, row, clientX, clientY);
+  }
 }
 
 function initMapInteraction() {
@@ -700,7 +715,10 @@ function initMapInteraction() {
         const tile = state.tileState[row][col];
         const zoneName = ZONES[tile?.zone]?.name || tile?.zone || 'Unknown';
         const pollutionStr = tile?.pollution > 0.01 ? ` (${Math.round(tile.pollution * 100)}% pollution)` : '';
-        tooltip.textContent = zoneName + pollutionStr;
+        const detail = (typeof getTileTooltipDetails === 'function')
+          ? getTileTooltipDetails(row, col)
+          : '';
+        tooltip.textContent = zoneName + pollutionStr + detail;
         tooltip.classList.add('visible');
         tooltip.style.left = (e.clientX + 14) + 'px';
         tooltip.style.top = (e.clientY + 14) + 'px';
@@ -731,7 +749,7 @@ function initMapInteraction() {
     const { col, row } = fromIso(mx, my);
 
     if (col >= 0 && col < MAP_COLS && row >= 0 && row < MAP_ROWS) {
-      onTileClicked(col, row);
+      onTileClicked(col, row, e.clientX, e.clientY);
     }
   });
 }

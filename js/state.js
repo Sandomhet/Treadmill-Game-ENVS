@@ -43,8 +43,10 @@ const METERS = [
 
 const state = {
   turn: 1,
-  gdp: 55,
-  ecology: 65,
+  phase: 'turn',
+  actionPoints: 2,
+  gdp: 40,
+  ecology: 70,
   equity: 60,
   poor: 60,
   rich: 60,
@@ -55,6 +57,9 @@ const state = {
   factoryLocations: [],
   hoveredCol: -1,
   hoveredRow: -1,
+  selectedTile: null,
+  tileMenuClientX: null,
+  tileMenuClientY: null,
   corporatePressure: 0,
   policyDeck: [],
   currentCard: null,
@@ -62,7 +67,24 @@ const state = {
   selectedChoiceIndex: null,
   gameOver: false,
   gameOverReason: '',
+  policyResolvedThisTurn: false,
   policyHistory: [],
+  turnActionsTaken: [],
+  runObjectives: [],
+  scoreStars: 0,
+  projectedRisk: [],
+  lastTurnSummary: null,
+  turnStartMeters: null,
+  turnNotice: '',
+  crisisOccurred: false,
+  crisisEvents: [],
+  metricLows: {
+    gdp: 100,
+    ecology: 100,
+    equity: 100,
+    poor: 100,
+    rich: 100,
+  },
   emergency: null,  // { metricKey, message } when a metric is critically low
 };
 
@@ -81,7 +103,7 @@ function drift(current, target, speed) {
 
 function applyAutoTick() {
   state.prevMeters = { ...state };
-  state.gdp     = clamp(state.gdp + 5);
+  state.gdp     = clamp(state.gdp + 5, 0, 999);
   state.ecology = clamp(state.ecology - 4);
   state.poor = clamp(drift(state.poor, state.poorTarget, 3));
   state.rich  = clamp(drift(state.rich, state.richTarget, 3));
@@ -91,6 +113,8 @@ function applyEffects(effects) {
   for (const [key, delta] of Object.entries(effects)) {
     if (key === 'poorTarget' || key === 'richTarget') {
       state[key] = clamp(state[key] + delta);
+    } else if (key === 'gdp') {
+      state[key] = clamp(state[key] + delta, 0, 999);
     } else if (key in state) {
       state[key] = clamp(state[key] + delta);
     }
@@ -98,10 +122,32 @@ function applyEffects(effects) {
 }
 
 function initTileState() {
-  state.tileState = BASE_MAP.map(row =>
-    row.map(zone => ({ zone, pollution: 0 }))
+  const basePollutionByZone = {
+    FA: 0.35,
+    IND: 0.22,
+    PL: 0.6,
+    RV: 0.08,
+    EM: 0.05,
+    PO: 0.12,
+    RH: 0.06,
+  };
+
+  state.tileState = BASE_MAP.map((row, r) =>
+    row.map((zone, c) => {
+      const base = basePollutionByZone[zone] || 0.02;
+      const variation = ((r * 17 + c * 31) % 7) / 100;
+      return { zone, pollution: Math.min(1, base + variation) };
+    }),
   );
+
   state.factoryLocations = [];
+  for (let row = 0; row < state.tileState.length; row++) {
+    for (let col = 0; col < state.tileState[row].length; col++) {
+      if (state.tileState[row][col].zone === 'FA') {
+        state.factoryLocations.push({ row, col });
+      }
+    }
+  }
 }
 
 function spreadPollution() {
